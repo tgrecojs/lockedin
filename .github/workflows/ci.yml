@@ -33,3 +33,28 @@ jobs:
       - name: swift-format
         # --strict turns warnings into a failing exit code; without it lint never fails the job.
         run: swift format lint --strict --recursive Sources Tests
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.75 is the rust-version in engine/Cargo.toml.
+        toolchain: [stable, "1.75"]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: |
+          rustup toolchain install ${{ matrix.toolchain }} --profile minimal --component rustfmt
+          rustup override set ${{ matrix.toolchain }}
+          cargo --version && rustc --version
+      - name: Build
+        # --locked fails if Cargo.lock would change; tests/lockfile.rs checks what is in it.
+        run: cargo build --offline --locked
+      - name: Test
+        run: cargo test --offline --locked
+      - name: Format
+        if: matrix.toolchain == 'stable'
+        run: cargo fmt --check
