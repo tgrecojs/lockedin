@@ -1,0 +1,12 @@
+[package]
+name = "lockedin-engine"
+version = "0.1.0"
+edition = "2021"
+# The oldest supported compiler: what Ubuntu 24.04 ships. CI builds and tests with it.
+rust-version = "1.75"
+description = "LockedIn's block lifecycle as a portable engine, with the system behind interfaces."
+license = "MIT"
+publish = false
+
+# Standard library only. tests/lockfile.rs fails if a package from anywhere else appears.
+[dependencies]
